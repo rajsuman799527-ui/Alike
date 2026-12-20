@@ -1,0 +1,22 @@
+INSERT INTO questions (id, category, text, type, options, weight, position) VALUES
+('q1','lifestyle','What does your perfect weekend look like?','single','["Chilling at home", "Going out and exploring", "Partying with friends", "Learning something new"]',1.5,1),
+('q2','interests','What are you into?','multi','["Music", "Movies", "Travel", "Gaming", "Fitness", "Books", "Food", "Art"]',2,2),
+('q3','values','What matters most in a relationship?','single','["Honesty", "Humour", "Respect", "Loyalty"]',2,3),
+('q4','lifestyle','How social are you? (1 = very quiet, 5 = very social)','scale','["1", "2", "3", "4", "5"]',1,4),
+('q5','goals','What are you looking for here?','single','["Friendship", "A partner", "Both", "Not sure yet"]',2.5,5),
+('q6','interests','Which music do you like?','multi','["Bollywood", "Hip-hop", "Pop", "Lo-fi", "Rock", "Classical", "Punjabi"]',1.5,6),
+('q7','interests','What do you like to watch?','multi','["Comedy", "Thriller", "Romance", "Anime", "Horror", "Documentary", "Sci-fi"]',1.5,7),
+('q8','lifestyle','How late do you stay up?','single','["Early sleeper", "A little late", "Night owl"]',1,8),
+('q9','lifestyle','What kind of food do you love?','multi','["Street food", "Home-cooked", "Cafes & desserts", "Healthy", "Non-veg", "Veg"]',1,9),
+('q10','values','What matters most in life?','single','["Career", "Family", "Freedom", "Peace", "Adventure"]',2,10),
+('q11','lifestyle','What is your travel style?','single','["Mountains", "Beaches", "City trips", "Road trips", "Homebody"]',1.2,11),
+('q12','interests','What do you do in your free time?','multi','["Gaming", "Reading", "Gym", "Cooking", "Creating content", "Sports", "Netflix"]',2,12),
+('q13','personality','Introvert (1) to extrovert (5): where are you?','scale','["1", "2", "3", "4", "5"]',1.2,13),
+('q14','personality','Planner (1) or spontaneous (5)?','scale','["1", "2", "3", "4", "5"]',1,14),
+('q15','values','How do you handle disagreements?','single','["Talk it out directly", "Stay calm and quiet", "Take some time first", "Joke it off"]',1.5,15),
+('q16','lifestyle','How important is fitness to you? (1-5)','scale','["1", "2", "3", "4", "5"]',1,16),
+('q17','goals','Where do you see yourself in 5 years?','single','["Building my career", "Settled down", "Exploring the world", "Running a business", "Not sure yet"]',1.5,17),
+('q18','interests','Which pet person are you?','single','["Dog person", "Cat person", "Both", "No pets"]',0.8,18),
+('q19','personality','What is your humour like?','multi','["Sarcastic", "Dad jokes", "Dark", "Meme-lover", "Silly"]',1.2,19),
+('q20','lifestyle','What is your texting style?','single','["Instant replies", "Whenever I can", "Prefer calls", "Night-time chats"]',1,20)
+ON CONFLICT(id) DO UPDATE SET category=excluded.category, text=excluded.text, type=excluded.type, options=excluded.options, weight=excluded.weight, position=excluded.position;
