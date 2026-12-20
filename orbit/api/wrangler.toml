@@ -9,11 +9,11 @@ ALLOWED_ORIGIN = "https://your-app.pages.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "orbit-db"
-database_id = "PASTE_D1_ID"
+database_id = "1aea1bf9-1590-4e32-8dbe-b0962fd9b29d"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "PASTE_KV_ID"
+id = "465b1a11b17e46b8bb44bae50a0ab078"
 
 # Secret (never commit): wrangler secret put JWT_SECRET
 
