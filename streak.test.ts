@@ -1,0 +1,11 @@
+import { advance, earnedTiers, istDay } from '../src/lib/streak.ts';
+let bad = 0; const ok = (c: boolean, m: string) => { if (!c) { bad++; console.log('FAIL', m); } };
+ok(advance(null, '2026-12-20', 0).streak === 1, 'first day = 1');
+ok(advance('2026-12-19', '2026-12-20', 4).streak === 5, 'consecutive +1');
+ok(advance('2026-12-20', '2026-12-20', 4).changed === false, 'same day unchanged');
+ok(advance('2026-12-17', '2026-12-20', 9).streak === 1, 'missed days reset');
+ok(advance('2026-12-31', '2027-01-01', 2).streak === 3, 'year boundary');
+ok(JSON.stringify(earnedTiers(14)) === '[0,1,2]', 'tiers at 14');
+ok(earnedTiers(2).length === 0 && earnedTiers(100).length === 6, 'tier edges');
+ok(istDay(new Date('2026-12-20T20:00:00Z')) === '2026-12-21', 'IST day rolls over');
+console.log(bad ? bad + ' failures' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
