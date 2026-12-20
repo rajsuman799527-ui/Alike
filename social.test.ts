@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { cleanUsername, cleanText, cleanSettings, sniffImage, likeEscape, usernameBase } from '../src/lib/social.ts';
+
+assert.equal(cleanUsername('@Aman_Raj'), 'aman_raj');
+assert.equal(cleanUsername('ab'), null);
+assert.equal(cleanUsername('a'.repeat(21)), null);
+assert.equal(cleanUsername('has space'), null);
+assert.equal(cleanUsername('.dot'), null);
+assert.equal(cleanUsername('dbl..dot'), null);
+assert.equal(cleanUsername('ok.name_1'), 'ok.name_1');
+assert.equal(cleanText('  hi\u0000 there  ', 20), 'hi there');
+assert.equal(cleanText('x'.repeat(300), 150).length, 150);
+assert.deepEqual(cleanSettings({ haptics: false, accent: 'pink', evil: 1 }), { haptics: false, accent: 'pink' });
+assert.deepEqual(cleanSettings({ accent: 'red' }), {});
+assert.equal(cleanSettings('x'), null);
+assert.equal(sniffImage(new Uint8Array([0xff, 0xd8, 1])), 'image/jpeg');
+assert.equal(sniffImage(new Uint8Array([0x89, 0x50, 0x4e, 0x47])), 'image/png');
+assert.equal(sniffImage(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), null);
+assert.equal(likeEscape('a_b%c'), 'a\\_b\\%c');
+assert.equal(usernameBase('Ríya!'), 'riya');
+assert.equal(usernameBase('अमन'), 'user');
+console.log('social ok');
