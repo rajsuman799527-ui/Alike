@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Alike Admin</title>
+<style>
+:root{--bg:#09090b;--card:#131316;--line:#25252b;--mut:#8b8b96;--lime:#c8f500;--bad:#ff5468}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f4f5;font:15px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}header,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}h1{font-size:22px;margin:0}
+button,input{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:10px 14px}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.5}.on,.pri{background:var(--lime);color:#000;border-color:var(--lime)}.dg{color:var(--bad)}
+input{flex:1;min-width:180px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.stats b{display:block;font-size:24px}
+.m{color:var(--mut);font-size:13px}p{margin:6px 0}.th{display:flex;gap:8px;flex-wrap:wrap}.th img{width:96px;height:96px;object-fit:cover;border-radius:12px;cursor:zoom-in}
+#big{position:fixed;inset:0;background:#000e;display:none;place-items:center;padding:14px}#big img{max-width:100%;max-height:100%}[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Alike Admin</h1><div class="row" id="tools" hidden><button id="ref">Refresh</button><button id="out">Lock</button></div></header>
+<div class="row card" id="login"><input id="key" type="password" placeholder="Admin key" autocomplete="off"><button class="pri" id="go">Open</button><p class="m" id="err"></p></div>
+<div id="app" hidden><div class="stats" id="stats"></div>
+<div class="row" id="tabs"><button data-t="open" class="on">Open reports</button><button data-t="actioned">Actioned</button><button data-t="dismissed">Dismissed</button><button data-t="users">Users</button><button data-t="feedback">Feedback</button></div>
+<div class="row" id="find" hidden style="margin-top:12px"><input id="q" type="search" placeholder="Name, username or email"></div>
+<div id="list"></div></div></main><div id="big"><img alt="Proof"></div>
+<script src="config.js"></script>
+<script>
+const API = window.ORBIT.API, $ = (s) => document.querySelector(s);
+let KEY = sessionStorage.getItem('admin_key') || '', tab = 'open', seq = 0;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+async function call(path, body) {
+  let r;
+  try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { 'X-Admin-Key': KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000) }); }
+  catch { throw new Error('Server se connect nahi hua. Refresh dabayein.'); }
+  if (r.status === 403) { lock('Admin key galat hai, ya ADMIN_KEY set nahi hai.'); throw new Error('forbidden'); }
+  if (!r.ok) throw new Error(r.status === 404 ? 'Nahi mila. Naya API deploy hua hai?' : r.status === 429 ? 'Thoda ruk kar try karein.' : 'Server error ' + r.status);
+  return r;
+}
+function lock(msg) { KEY = ''; sessionStorage.removeItem('admin_key'); $('#login').hidden = false; $('#app').hidden = $('#tools').hidden = true; $('#err').textContent = msg || ''; }
+function act(box, label, path, body, ask, cls) {
+  const b = el('button', cls, label);
+  b.onclick = async () => { if (ask && !confirm(ask)) return; b.disabled = true; try { await call(path, body); load(); } catch (e) { alert(e.message); b.disabled = false; } };
+  box.append(b);
+}
+function userActions(box, id, name) {
+  act(box, 'Mute', '/admin/users/' + id, { action: 'mute' }, 'Mute ' + name + '?');
+  act(box, 'Ban', '/admin/users/' + id, { action: 'ban' }, 'Ban ' + name + '?', 'dg');
+  act(box, 'Restore', '/admin/users/' + id, { action: 'restore' });
+}
+function reportCard(r) {
+  const c = el('div', 'card'), name = '@' + (r.reported_username || r.reported_name || '?');
+  c.append(el('b', '', r.reason + ' · ' + name), el('p', 'm', r.kind + ' · ' + r.created_at + ' · by @' + (r.reporter_username || '?')), el('p', 'm', 'User: ' + r.reported_status + ', strikes ' + r.reported_strikes + ', total reports ' + r.total_reports));
+  if (r.details) c.append(el('p', '', r.details));
+  const th = el('div', 'th'); c.append(th);
+  for (const id of r.evidence) { const im = el('img'); im.alt = 'proof'; th.append(im); call('/admin/evidence/' + id).then((x) => x.blob()).then((b) => { im.src = URL.createObjectURL(b); im.onclick = () => { $('#big img').src = im.src; $('#big').style.display = 'grid'; }; }).catch(() => { im.alt = 'load nahi hua'; }); }
+  const a = el('div', 'row');
+  if (tab === 'open') { act(a, 'Dismiss', '/admin/reports/' + r.id, { action: 'dismiss' }); act(a, 'Mute user', '/admin/reports/' + r.id, { action: 'mute' }, 'Mute ' + name + '?'); act(a, 'Ban user', '/admin/reports/' + r.id, { action: 'ban' }, 'Ban ' + name + '?', 'dg'); if (r.kind === 'post' && r.ref) act(a, 'Remove post', '/admin/reports/' + r.id, { action: 'delpost' }, 'Remove this post?', 'dg'); }
+  else userActions(a, r.reported_id, name);
+  c.append(a); return c;
+}
+async function load() {
+  const n = ++seq, list = $('#list');
+  $('#find').hidden = tab !== 'users'; list.replaceChildren(el('p', 'm', 'Loading…'));
+  call('/admin/stats').then((r) => r.json()).then((s) => $('#stats').replaceChildren(...Object.entries(s).map(([k, v]) => { const d = el('div'); d.append(el('b', '', v), el('span', 'm', k)); return d; }))).catch(() => {});
+  try {
+    const path = tab === 'users' ? '/admin/users?q=' + encodeURIComponent($('#q').value.trim()) : tab === 'feedback' ? '/admin/feedback' : '/admin/reports?status=' + tab;
+    const rows = await (await call(path)).json(); if (n !== seq) return;
+    list.replaceChildren(...rows.map((r) => {
+      if (tab === 'users') { const c = el('div', 'card'), a = el('div', 'row'); c.append(el('b', '', (r.name || 'No name') + ' @' + (r.username || '?')), el('p', 'm', r.email + ' · ' + r.status + ' · strikes ' + r.strikes + ' · reports ' + r.reports)); userActions(a, r.id, r.name || r.email); c.append(a); return c; }
+      if (tab === 'feedback') { const c = el('div', 'card'); c.append(el('p', '', r.message), el('p', 'm', '@' + (r.username || '?') + ' · ' + r.created_at)); return c; }
+      return reportCard(r);
+    }));
+    if (!rows.length) list.append(el('p', 'm', 'Kuch nahi hai.'));
+  } catch (e) { if (n === seq) list.replaceChildren(el('p', 'm', e.message)); }
+}
+function open() { $('#login').hidden = true; $('#app').hidden = $('#tools').hidden = false; load(); }
+$('#go').onclick = () => { KEY = $('#key').value.trim(); if (KEY.length < 16) { $('#err').textContent = 'Key kam se kam 16 characters ki hoti hai.'; return; } sessionStorage.setItem('admin_key', KEY); $('#key').value = ''; open(); };
+$('#key').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
+document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); load(); });
+let wait; $('#q').oninput = () => { clearTimeout(wait); wait = setTimeout(load, 400); };
+$('#ref').onclick = load; $('#out').onclick = () => lock(); $('#big').onclick = () => { $('#big').style.display = 'none'; };
+if (KEY) open();
+</script></body></html>
