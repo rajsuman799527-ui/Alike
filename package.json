@@ -1,0 +1,23 @@
+{
+  "name": "orbit-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute orbit-db --remote --file=schema.sql && wrangler d1 execute orbit-db --remote --file=migrations/002_phase2.sql && wrangler d1 execute orbit-db --remote --file=migrations/003_streaks_profile.sql && wrangler d1 execute orbit-db --remote --file=migrations/004_social.sql && wrangler d1 execute orbit-db --remote --file=migrations/005_reports_safety.sql && wrangler d1 execute orbit-db --remote --file=migrations/006_post_views.sql && wrangler d1 execute orbit-db --remote --file=migrations/007_reposts.sql && wrangler d1 execute orbit-db --remote --file=migrations/008_fixes.sql && wrangler d1 execute orbit-db --remote --file=seed.sql && wrangler d1 execute orbit-db --remote --file=migrations/009_comments.sql",
+    "test": "node --experimental-strip-types test/contactGuard.test.ts && node --experimental-strip-types test/matching.test.ts && node --experimental-strip-types test/streak.test.ts && node --experimental-strip-types test/social.test.ts && node --experimental-strip-types test/safety.test.ts && node --experimental-strip-types test/cloudinary.test.ts",
+    "db:migrate": "wrangler d1 execute orbit-db --remote --file=migrations/006_post_views.sql && wrangler d1 execute orbit-db --remote --file=migrations/007_reposts.sql && wrangler d1 execute orbit-db --remote --file=migrations/008_fixes.sql && wrangler d1 execute orbit-db --remote --file=migrations/009_comments.sql",
+    "db:migrate:004": "wrangler d1 execute orbit-db --remote --file=migrations/004_social.sql",
+    "db:migrate:005": "wrangler d1 execute orbit-db --remote --file=migrations/005_reports_safety.sql"
+  },
+  "dependencies": {
+    "hono": "^4.6.0",
+    "jose": "^5.9.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0",
+    "@cloudflare/workers-types": "^4.20241218.0",
+    "typescript": "^5.6.0"
+  }
+}
