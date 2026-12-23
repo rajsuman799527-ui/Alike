@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS wadas (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, start TEXT NOT NULL, deadline TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wada_witness (wada_id TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (wada_id, user_id));
+CREATE TABLE IF NOT EXISTS wada_proof (wada_id TEXT NOT NULL, day TEXT NOT NULL, note TEXT NOT NULL, PRIMARY KEY (wada_id, day));
